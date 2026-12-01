@@ -15,10 +15,11 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[AsCommand(name: 'app:init-data', description: 'Crée les classes, régimes et langues s\'ils n\'existent pas')]
 class InitReferenceDataCommand extends Command
 {
+    // entité => [nom du champ, valeurs]
     private const DATA = [
-        Classe::class => ['SIO', 'MCO', 'NDRC', 'CG'],
-        Regime::class => ['Externe', 'Interne', 'Demi-Pensionnaire'],
-        Langue::class => ['Anglais', 'Espagnol', 'Allemand'],
+        Classe::class => ['libelle', ['SIO', 'MCO', 'NDRC', 'CG']],
+        Regime::class => ['regime', ['Externe', 'Interne', 'Demi-Pensionnaire']],
+        Langue::class => ['libelle', ['Anglais', 'Espagnol', 'Allemand']],
     ];
 
     public function __construct(private EntityManagerInterface $em)
@@ -31,12 +32,14 @@ class InitReferenceDataCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $created = 0;
 
-        foreach (self::DATA as $entityClass => $names) {
+        foreach (self::DATA as $entityClass => [$field, $values]) {
             $repo = $this->em->getRepository($entityClass);
-            foreach ($names as $name) {
-                if ($repo->findOneBy(['name' => $name]) === null) {
+            $setter = 'set' . ucfirst($field);
+
+            foreach ($values as $value) {
+                if ($repo->findOneBy([$field => $value]) === null) {
                     $entity = new $entityClass();
-                    $entity->setName($name);
+                    $entity->$setter($value);
                     $this->em->persist($entity);
                     $created++;
                 }
