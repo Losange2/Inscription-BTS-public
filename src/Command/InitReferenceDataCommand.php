@@ -5,6 +5,7 @@ namespace App\Command;
 use App\Entity\Classe;
 use App\Entity\Langue;
 use App\Entity\Regime;
+use App\Entity\TypeTransport;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -32,6 +33,11 @@ class InitReferenceDataCommand extends Command
             ['Libelle' => 'Anglais',   'Lv' => 'LV1'],
             ['Libelle' => 'Espagnol',  'Lv' => 'LV1'],
             ['Libelle' => 'Allemand',  'Lv' => 'LV1'],
+        ],
+        TypeTransport::class => [
+            ['Libelle' => 'Bus'],
+            ['Libelle' => 'Train'],
+            ['Libelle' => 'Voiture'],
         ],
     ];
 
