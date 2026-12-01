@@ -102,6 +102,7 @@ runuser -u www-data -- php bin/console importmap:install
 runuser -u www-data -- php bin/console asset-map:compile
 
 echo "==> Migrations de la base..."
+runuser -u www-data -- php bin/console cache:clear
 runuser -u www-data -- php bin/console doctrine:migrations:migrate --no-interaction
 runuser -u www-data -- php bin/console doctrine:fixtures:load --no-interaction
 runuser -u www-data -- php -d memory_limit=256M bin/console app:import-communes --no-interaction
