@@ -15,11 +15,24 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[AsCommand(name: 'app:init-data', description: 'Crée les classes, régimes et langues s\'ils n\'existent pas')]
 class InitReferenceDataCommand extends Command
 {
-    // entité => [nom du champ, valeurs]
+    // entité => lignes ; chaque ligne = [suffixe getter/setter => valeur]
     private const DATA = [
-        Classe::class => ['Libelle', ['SIO', 'MCO', 'NDRC', 'CG']],
-        Regime::class => ['Regime', ['Externe', 'Interne', 'Demi-Pensionnaire']],
-        Langue::class => ['Libelle', ['Anglais', 'Espagnol', 'Allemand']],
+        Classe::class => [
+            ['Libelle' => 'SIO'],
+            ['Libelle' => 'MCO'],
+            ['Libelle' => 'NDRC'],
+            ['Libelle' => 'CG'],
+        ],
+        Regime::class => [
+            ['Regime' => 'Externe'],
+            ['Regime' => 'Interne'],
+            ['Regime' => 'Demi-Pensionnaire'],
+        ],
+        Langue::class => [
+            ['Libelle' => 'Anglais',   'Lv' => 'LV1'],
+            ['Libelle' => 'Espagnol',  'Lv' => 'LV1'],
+            ['Libelle' => 'Allemand',  'Lv' => 'LV1'],
+        ],
     ];
 
     public function __construct(private EntityManagerInterface $em)
@@ -32,17 +45,20 @@ class InitReferenceDataCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $created = 0;
 
-        foreach (self::DATA as $entityClass => [$field, $values]) {
-            $repo = $this->em->getRepository($entityClass);
-            $setter = 'set' . ucfirst($field);
+        foreach (self::DATA as $entityClass => $rows) {
+            $existing = $this->em->getRepository($entityClass)->findAll();
 
-            foreach ($values as $value) {
-                if ($repo->findOneBy([$field => $value]) === null) {
-                    $entity = new $entityClass();
-                    $entity->$setter($value);
-                    $this->em->persist($entity);
-                    $created++;
+            foreach ($rows as $row) {
+                if ($this->exists($existing, $row)) {
+                    continue;
                 }
+
+                $entity = new $entityClass();
+                foreach ($row as $field => $value) {
+                    $entity->{'set' . $field}($value);
+                }
+                $this->em->persist($entity);
+                $created++;
             }
         }
 
@@ -50,5 +66,19 @@ class InitReferenceDataCommand extends Command
         $io->success("$created élément(s) créé(s).");
 
         return Command::SUCCESS;
+    }
+
+    private function exists(array $entities, array $row): bool
+    {
+        foreach ($entities as $entity) {
+            foreach ($row as $field => $value) {
+                if ($entity->{'get' . $field}() !== $value) {
+                    continue 2;
+                }
+            }
+            return true;
+        }
+
+        return false;
     }
 }
