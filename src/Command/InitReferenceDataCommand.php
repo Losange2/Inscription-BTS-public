@@ -17,9 +17,9 @@ class InitReferenceDataCommand extends Command
 {
     // entité => [nom du champ, valeurs]
     private const DATA = [
-        Classe::class => ['libelle', ['SIO', 'MCO', 'NDRC', 'CG']],
-        Regime::class => ['regime', ['Externe', 'Interne', 'Demi-Pensionnaire']],
-        Langue::class => ['libelle', ['Anglais', 'Espagnol', 'Allemand']],
+        Classe::class => ['Libelle', ['SIO', 'MCO', 'NDRC', 'CG']],
+        Regime::class => ['Regime', ['Externe', 'Interne', 'Demi-Pensionnaire']],
+        Langue::class => ['Libelle', ['Anglais', 'Espagnol', 'Allemand']],
     ];
 
     public function __construct(private EntityManagerInterface $em)
